@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Analytics Dashboard - AgriChain</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #7c3aed;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--dark);
+            color: white;
+            padding: 40px 20px;
+            background: radial-gradient(circle at center, #1e293b, #0f172a);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            background: var(--glass);
+            padding: 25px 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-info h2 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .logout-btn {
+            padding: 12px 24px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ff7675;
+            text-decoration: none;
+            border-radius: 12px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--glass);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: var(--glass);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .chart-container {
+            height: 300px;
+        }
+
+        .table-card {
+            background: var(--glass);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .table-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: var(--primary);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-available {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .badge-sold {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .badge-farmer {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .badge-buyer {
+            background: rgba(52, 152, 219, 0.2);
+            color: #3498db;
+        }
+
+        .badge-admin {
+            background: rgba(139, 92, 246, 0.2);
+            color: #8b5cf6;
+        }
+
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="user-info">
+                <h2>👑 Admin Analytics Dashboard</h2>
+                <small style="opacity: 0.6;">Platform Intelligence & Monitoring</small>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </header>
+
+        <!-- Statistics Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">TOTAL CROPS</div>
+                <div class="stat-value" style="color: var(--primary);">{{ analytics.total_crops }}</div>
+                <div class="stat-change">Registered in platform</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">AVAILABLE CROPS</div>
+                <div class="stat-value" style="color: var(--success);">{{ analytics.available_crops }}</div>
+                <div class="stat-change">Ready for purchase</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">SOLD CROPS</div>
+                <div class="stat-value" style="color: var(--accent);">{{ analytics.sold_crops }}</div>
+                <div class="stat-change">Successfully traded</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">TOTAL REVENUE</div>
+                <div class="stat-value" style="color: #f1c40f;">₹{{ "{:,.0f}".format(analytics.total_revenue) }}</div>
+                <div class="stat-change">From {{ analytics.total_transactions }} transactions</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-title">📊 Crop Category Distribution</div>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">📈 Crop Status Overview</div>
+                <div class="chart-container">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="table-card">
+            <div class="table-title">💰 Recent Transactions</div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Crop</th>
+                            <th>Farmer</th>
+                            <th>Buyer</th>
+                            <th>Quantity</th>
+                            <th>Amount</th>
+                            <th>Market</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for txn in transactions %}
+                        <tr>
+                            <td>#{{ txn.id }}</td>
+                            <td>
+                                {% set crop_info = crops | selectattr('id', 'equalto', txn.crop_id) | first %}
+                                {{ crop_info.crop_name if crop_info else 'N/A' }}
+                            </td>
+                            <td>{{ txn.farmer_email.split('@')[0] }}</td>
+                            <td>{{ txn.buyer_email.split('@')[0] }}</td>
+                            <td>{{ txn.quantity }} kg</td>
+                            <td style="color: #10b981; font-weight: 700;">₹{{ "{:,.2f}".format(txn.final_price) }}</td>
+                            <td>{{ txn.market_location or 'N/A' }}</td>
+                            <td style="opacity: 0.7; font-size: 0.85rem;">{{ txn.transaction_date }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; opacity: 0.5;">No transactions yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- All Crops -->
+        <div class="table-card">
+            <div class="table-title">🌾 All Registered Crops</div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Crop Name</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Price/kg</th>
+                            <th>Farmer</th>
+                            <th>Location</th>
+                            <th>Harvest Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for crop in crops %}
+                        <tr>
+                            <td>#{{ crop.id }}</td>
+                            <td style="font-weight: 600;">{{ crop.crop_name }}</td>
+                            <td>{{ crop.category }}</td>
+                            <td>{{ crop.quantity }} kg</td>
+                            <td style="color: #f1c40f;">₹{{ crop.base_price }}</td>
+                            <td>{{ crop.farmer_email.split('@')[0] }}</td>
+                            <td>{{ crop.location }}</td>
+                            <td style="font-size: 0.85rem;">{{ crop.harvest_date }}</td>
+                            <td>
+                                <span class="badge badge-{{ crop.status }}">{{ crop.status.upper() }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" style="text-align: center; opacity: 0.5;">No crops registered yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Users -->
+        <div class="table-card">
+            <div class="table-title">👥 Platform Users</div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>#{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>
+                                <span class="badge badge-{{ user.role }}">{{ user.role.upper() }}</span>
+                            </td>
+                            <td style="opacity: 0.7; font-size: 0.85rem;">{{ user.created_at or 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Market Intelligence -->
+        <div class="table-card">
+            <div class="table-title">🏪 Market Intelligence Network</div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Market Name</th>
+                            <th>Location</th>
+                            <th>Distance</th>
+                            <th>Transport Cost</th>
+                            <th>Infrastructure</th>
+                            <th>Crowd Factor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for market in markets %}
+                        <tr>
+                            <td style="font-weight: 600;">{{ market.market_name }}</td>
+                            <td>{{ market.location }}</td>
+                            <td>{{ market.distance_km }} km</td>
+                            <td>₹{{ market.transport_cost_per_kg }}/kg</td>
+                            <td>
+                                <span style="color: {% if market.infrastructure_rating >= 8 %}#10b981{% elif market.infrastructure_rating >= 6 %}#f59e0b{% else %}#ff7675{% endif %};">
+                                    {{ market.infrastructure_rating }}/10
+                                </span>
+                            </td>
+                            <td>{{ market.crowd_factor }}x</td>
+                            <td>
+                                {% if market.active %}
+                                <span class="badge badge-available">ACTIVE</span>
+                                {% else %}
+                                <span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #ef4444;">INACTIVE</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Category Distribution Chart
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        const categoryData = {{ analytics.category_distribution | tojson }};
+        
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(categoryData),
+                datasets: [{
+                    data: Object.values(categoryData),
+                    backgroundColor: [
+                        '#10b981',
+                        '#3498db',
+                        '#f59e0b',
+                        '#8b5cf6',
+                        '#ef4444',
+                        '#ec4899'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#0f172a'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: 'white',
+                            padding: 15,
+                            font: { size: 12 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Status Chart
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        
+        new Chart(statusCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Available', 'Sold'],
+                datasets: [{
+                    label: 'Crops',
+                    data: [{{ analytics.available_crops }}, {{ analytics.sold_crops }}],
+                    backgroundColor: ['#10b981', '#f59e0b'],
+                    borderWidth: 0,
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: 'rgba(255,255,255,0.7)' },
+                        grid: { display: false }
+                    },
+                    y: {
+                        ticks: { color: 'rgba(255,255,255,0.7)' },
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

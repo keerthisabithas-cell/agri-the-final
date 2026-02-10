@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Intelligence Dashboard - AgriChain</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBcs7i8wWajgphPXMd5iBf_zq2NZ5KSGrQ"></script>
+    <style>
+        :root {
+            --primary: #10b981;
+            --secondary: #059669;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--dark);
+            color: white;
+            padding: 40px 20px;
+            background: radial-gradient(circle at bottom left, #1e293b, #0f172a);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            background: var(--glass);
+            padding: 25px 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-info h2 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        .logout-btn {
+            padding: 12px 24px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ff7675;
+            text-decoration: none;
+            border-radius: 12px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 30px;
+        }
+
+        .form-card {
+            background: var(--glass);
+            padding: 30px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .form-card h3 {
+            margin-bottom: 25px;
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .inventory-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .listing-card {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px;
+            transition: 0.3s;
+        }
+
+        .listing-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .listing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+        }
+
+        .crop-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .crop-icon {
+            font-size: 3rem;
+        }
+
+        .crop-info h4 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .status-available {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-sold {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .alert-banner {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-critical {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #ff7675;
+        }
+
+        .alert-high {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #f59e0b;
+        }
+
+        .alert-moderate {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #60a5fa;
+        }
+
+        .alert-low {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #10b981;
+        }
+
+        .intel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .insight-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .insight-label {
+            font-size: 0.65rem;
+            opacity: 0.7;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .insight-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .map-box {
+            height: 350px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+        }
+
+        .market-list {
+            margin-top: 20px;
+        }
+
+        .market-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .market-score {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: rgba(16, 185, 129, 0.2);
+            border-left: 5px solid var(--primary);
+            border-radius: 8px;
+            color: white;
+        }
+
+        @media (max-width: 1200px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .form-card {
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="user-info">
+                <h2>🚜 Farmer Intelligence Dashboard</h2>
+                <div class="live-indicator">
+                    <div class="pulse-dot"></div>
+                    <small style="color: var(--primary); font-weight: 600; font-size: 0.75rem;">LIVE MARKET INTELLIGENCE ACTIVE</small>
+                </div>
+                <small style="opacity: 0.6; margin-top: 5px; display: block;">{{ session['email'] }}</small>
+            </div>
+            <a href="{{ url_for('weather') }}" class="logout-btn" style="background: #0ea5e9; border-color: #0ea5e9;">Live Weather</a>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <div class="flash-messages">✅ {{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="grid">
+            <div class="form-card">
+                <h3> Register New Produce</h3>
+                <form method="POST">
+                    <div class="form-group">
+                        <label>CROP NAME</label>
+                        <input type="text" name="crop_name" placeholder="e.g., Tomato" list="crop-suggestions" required>
+                        <datalist id="crop-suggestions">
+                            {% for crop_name, config in crops_config.items() %}
+                            <option value="{{ crop_name }}"></option>
+                            {% endfor %}
+                        </datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>QUANTITY (KG)</label>
+                        <input type="number" name="quantity" required placeholder="500" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>BASE PRICE (₹/KG)</label>
+                        <input type="number" step="0.01" name="price" required placeholder="25.00" min="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>LOCATION</label>
+                        <input type="text" name="location" value="Delhi" placeholder="e.g., Delhi or 28.6139, 77.2090" list="location-suggestions" required>
+                        <datalist id="location-suggestions">
+                            <option value="Delhi"></option>
+                            <option value="Mumbai"></option>
+                            <option value="Chennai"></option>
+                            <option value="Kolkata"></option>
+                            <option value="Bangalore"></option>
+                            <option value="Hyderabad"></option>
+                            <option value="Chandigarh"></option>
+                            <option value="Jaipur"></option>
+                            <option value="Lucknow"></option>
+                            <option value="Patna"></option>
+                            <option value="Bhopal"></option>
+                            <option value="Nagpur"></option>
+                            <option value="Indore"></option>
+                            <option value="Thane"></option>
+                            <option value="Agra"></option>
+                            <option value="Ghaziabad"></option>
+                            <option value="Ludhiana"></option>
+                            <option value="Meerut"></option>
+                            <option value="Varanasi"></option>
+                            <option value="Amritsar"></option>
+                            <option value="Noida"></option>
+                            <option value="Ariyalur"></option>
+                            <option value="Chengalpattu"></option>
+                            <option value="Coimbatore"></option>
+                            <option value="Cuddalore"></option>
+                            <option value="Dharmapuri"></option>
+                            <option value="Dindigul"></option>
+                            <option value="Erode"></option>
+                            <option value="Kallakurichi"></option>
+                            <option value="Kanchipuram"></option>
+                            <option value="Kanyakumari"></option>
+                            <option value="Karur"></option>
+                            <option value="Krishnagiri"></option>
+                            <option value="Madurai"></option>
+                            <option value="Mayiladuthurai"></option>
+                            <option value="Nagapattinam"></option>
+                            <option value="Namakkal"></option>
+                            <option value="Nilgiris"></option>
+                            <option value="Perambalur"></option>
+                            <option value="Pudukkottai"></option>
+                            <option value="Ramanathapuram"></option>
+                            <option value="Ranipet"></option>
+                            <option value="Salem"></option>
+                            <option value="Sivaganga"></option>
+                            <option value="Tenkasi"></option>
+                            <option value="Thanjavur"></option>
+                            <option value="Theni"></option>
+                            <option value="Thoothukudi"></option>
+                            <option value="Thoothukudi (Tuticorin)"></option>
+                            <option value="Tiruchirappalli"></option>
+                            <option value="Tiruchirappalli (Trichy)"></option>
+                            <option value="Tirunelveli"></option>
+                            <option value="Tirupattur"></option>
+                            <option value="Tiruppur"></option>
+                            <option value="Tiruvallur"></option>
+                            <option value="Tiruvannamalai"></option>
+                            <option value="Tiruvarur"></option>
+                            <option value="Vellore"></option>
+                            <option value="Viluppuram"></option>
+                            <option value="Virudhunagar"></option>
+                        </datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>HARVEST DATE</label>
+                        <input type="date" name="harvest_date" required>
+                    </div>
+                    <button type="submit" class="btn"> Activate Intelligence Tracking</button>
+                </form>
+            </div>
+
+            <div class="inventory-list">
+                <h3 style="margin-bottom: 20px; font-size: 1.5rem;"> Active Intelligence Trackers</h3>
+                
+                {% for crop in crops %}
+                <div class="listing-card">
+                    <!-- Spoilage Alert -->
+                    {% set risk = crop['insights']['selling_window']['spoilage_risk'] %}
+                    {% if risk == 'CRITICAL' %}
+                    <div class="alert-banner alert-critical">
+                        🚨 CRITICAL: {{ crop['insights']['selling_window']['recommendation'] }}
+                    </div>
+                    {% elif risk == 'HIGH' %}
+                    <div class="alert-banner alert-high">
+                        ⚠️ HIGH RISK: {{ crop['insights']['selling_window']['recommendation'] }}
+                    </div>
+                    {% elif risk == 'MODERATE' %}
+                    <div class="alert-banner alert-moderate">
+                        ℹ️ MODERATE: {{ crop['insights']['selling_window']['recommendation'] }}
+                    </div>
+                    {% else %}
+                    <div class="alert-banner alert-low">
+                        ✅ LOW RISK: {{ crop['insights']['selling_window']['recommendation'] }}
+                    </div>
+                    {% endif %}
+
+                    <div class="listing-header">
+                        <div class="crop-title">
+                            <div class="crop-icon">{{ crop['config']['icon'] }}</div>
+                            <div class="crop-info">
+                                <h4>{{ crop['crop_name'] }}</h4>
+                                <p style="opacity: 0.6; font-size: 0.9rem;">
+                                    {{ crop['quantity'] }} kg | ₹{{ crop['base_price'] }}/kg |
+                                    <span title="Original input: {{ crop['location'] }}">📍 {{ crop['resolved_location'] }}</span>
+                                </p>
+                                <p style="opacity: 0.5; font-size: 0.8rem; margin-top: 3px;">
+                                    Harvested: {{ crop['harvest_date'] }} | 
+                                    Days: {{ crop['insights']['selling_window']['days_since_harvest'] }} | 
+                                    Shelf Life: {{ crop['insights']['selling_window']['remaining_shelf_life'] }} days left
+                                </p>
+                            </div>
+                        </div>
+                        <span class="status-badge status-{{ crop['status'] }}">{{ crop['status'].upper() }}</span>
+                    </div>
+
+                    <!-- Price Statistics -->
+                    <div class="intel-grid">
+                        <div class="insight-card">
+                            <div class="insight-label">CURRENT PRICE</div>
+                            <div class="insight-value">₹{{ crop['insights']['price_stats']['current'] }}</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">Your listing price</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-label">FORECAST AVG (15 DAYS)</div>
+                            <div class="insight-value" style="color: #60a5fa;">₹{{ crop['insights']['price_stats']['avg_forecast'] }}</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">Expected average price</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-label">PEAK PRICE</div>
+                            <div class="insight-value" style="color: #10b981;">₹{{ crop['insights']['price_stats']['max_forecast'] }}</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">On {{ crop['insights']['selling_window']['best_price_date'] }}</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-label">PRICE VOLATILITY</div>
+                            <div class="insight-value" style="color: #f59e0b;">{{ crop['insights']['price_stats']['volatility'] }}%</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">Market fluctuation</p>
+                        </div>
+                    </div>
+
+                    <!-- Price Forecast Chart -->
+                    <div class="chart-container">
+                        <canvas id="chart-{{ crop['id'] }}"></canvas>
+                    </div>
+
+                    <script>
+                        (function() {
+                            const ctx = document.getElementById('chart-{{ crop["id"] }}').getContext('2d');
+                            const forecastData = {{ crop['insights']['forecast'] | tojson }};
+                            
+                            new Chart(ctx, {
+                                type: 'line',
+                                data: {
+                                    labels: forecastData.map(f => f.date),
+                                    datasets: [{
+                                        label: 'Predicted Price (₹)',
+                                        data: forecastData.map(f => f.price),
+                                        borderColor: '#10b981',
+                                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                        borderWidth: 3,
+                                        fill: true,
+                                        tension: 0.4
+                                    }, {
+                                        label: 'Confidence',
+                                        data: forecastData.map(f => f.confidence),
+                                        borderColor: '#f59e0b',
+                                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                                        borderWidth: 2,
+                                        borderDash: [5, 5],
+                                        fill: false,
+                                        yAxisID: 'y1'
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: {
+                                            labels: { color: 'white' }
+                                        },
+                                        title: {
+                                            display: true,
+                                            text: '15-Day Price Forecast',
+                                            color: 'white',
+                                            font: { size: 16 }
+                                        }
+                                    },
+                                    scales: {
+                                        x: {
+                                            ticks: { color: 'rgba(255,255,255,0.7)' },
+                                            grid: { color: 'rgba(255,255,255,0.1)' }
+                                        },
+                                        y: {
+                                            ticks: { color: 'rgba(255,255,255,0.7)' },
+                                            grid: { color: 'rgba(255,255,255,0.1)' },
+                                            title: { display: true, text: 'Price (₹)', color: 'white' }
+                                        },
+                                        y1: {
+                                            position: 'right',
+                                            ticks: { color: 'rgba(255,255,255,0.7)' },
+                                            grid: { display: false },
+                                            title: { display: true, text: 'Confidence (%)', color: 'white' }
+                                        }
+                                    }
+                                }
+                            });
+                        })();
+                    </script>
+
+                    <!-- Live Market Snapshot -->
+                    <div class="intel-grid" style="margin-top: 25px;">
+                        <div class="insight-card">
+                            <div class="insight-label">LIVE MANDI PRICE</div>
+                            {% if crop['insights']['live_market'] %}
+                            <div class="insight-value">₹{{ crop['insights']['live_market']['modal_price'] }}</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">
+                                {{ crop['insights']['live_market']['market'] or 'Mandi' }} · {{ crop['insights']['live_market']['arrival_date_raw'] }}
+                            </p>
+                            {% else %}
+                            <div class="insight-value" style="color: #f59e0b;">Not available</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">Set DATAGOVIN_API_KEY + AGMARKNET_RESOURCE_ID</p>
+                            {% endif %}
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-label">LIVE ARRIVALS / DEMAND</div>
+                            {% if crop['insights']['live_market'] and crop['insights']['live_market']['arrivals_tonnes'] is not none %}
+                            <div class="insight-value">{{ crop['insights']['live_market']['arrivals_tonnes'] }} t</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">Demand: {{ crop['insights']['live_market']['demand_level'] or 'N/A' }}</p>
+                            {% else %}
+                            <div class="insight-value" style="color: #f59e0b;">N/A</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">Arrivals data not available</p>
+                            {% endif %}
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-label">LIVE WEATHER</div>
+                            {% if crop['insights']['live_weather'] %}
+                            <div class="insight-value">{{ crop['insights']['live_weather']['temperature_c'] }}°C</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">{{ crop['insights']['live_weather']['description'] }}</p>
+                            {% else %}
+                            <div class="insight-value" style="color: #f59e0b;">Not available</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">Set OPENWEATHER_API_KEY</p>
+                            {% endif %}
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-label">ROUTE TO NEAREST MARKET</div>
+                            {% if crop['insights']['route_summary'] %}
+                            <div class="insight-value">{{ crop['insights']['route_summary']['distance_km'] }} km</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">
+                                {{ crop['insights']['route_summary']['to_market'] }}
+                                {% if crop['insights']['route_summary']['time_hours'] %}
+                                · {{ crop['insights']['route_summary']['time_hours'] }} hrs
+                                {% endif %}
+                            </p>
+                            {% else %}
+                            <div class="insight-value" style="color: #f59e0b;">N/A</div>
+                            <p style="font-size: 0.8rem; opacity: 0.7;">Route info not available</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Market Recommendations -->
+                    <div style="margin-top: 30px;">
+                        <h4 style="margin-bottom: 15px; color: var(--primary);">🏪 Best Markets to Sell</h4>
+                        <div class="market-list">
+                            {% for market in crop['insights']['market_recommendations'][:3] %}
+                            <div class="market-item">
+                                <div>
+                                    <strong>{{ market.market_name }}</strong> - {{ market.location }}
+                                    <p style="font-size: 0.8rem; opacity: 0.7; margin-top: 3px;">
+                                        Distance: {{ market.distance_km }} km | 
+                                        Transport: ₹{{ market.transport_cost }} | 
+                                        Demand: <span style="color: {% if market.demand_level == 'Very High' %}#10b981{% elif market.demand_level == 'High' %}#60a5fa{% else %}#f59e0b{% endif %};">{{ market.demand_level }}</span>
+                                    </p>
+                                    <p style="font-size: 0.8rem; opacity: 0.7; margin-top: 3px;">
+                                        Expected Profit: <span style="color: #10b981; font-weight: 700;">₹{{ market.expected_profit }}</span> 
+                                        ({{ market.profit_margin }}% margin)
+                                    </p>
+                                </div>
+                                <div class="market-score">{{ market.overall_score }}/100</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Map Visualization -->
+                    <div style="margin-top: 30px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 15px;">
+                            <h4 style="color: var(--primary);">🗺️ Market Distance Map</h4>
+                            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                {% if crop['insights']['nearest_market'] %}
+                                <div style="background: rgba(16, 185, 129, 0.2); padding: 10px 20px; border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.3);">
+                                    <span style="font-size: 0.75rem; color: var(--primary); font-weight: 700; letter-spacing: 1px;">SHORTEST DISTANCE</span>
+                                    <div style="font-size: 1.3rem; font-weight: 700; color: #10b981; margin-top: 3px;">
+                                        {{ crop['insights']['nearest_market']['distance_km'] }} km
+                                    </div>
+                                    <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 2px;">
+                                        to {{ crop['insights']['nearest_market']['market_name'] }}
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if crop['insights']['nearest_profitable_market'] %}
+                                <div style="background: rgba(96, 165, 250, 0.2); padding: 10px 20px; border-radius: 12px; border: 1px solid rgba(96, 165, 250, 0.3);">
+                                    <span style="font-size: 0.75rem; color: #60a5fa; font-weight: 700; letter-spacing: 1px;">NEAREST PROFITABLE</span>
+                                    <div style="font-size: 1.3rem; font-weight: 700; color: #60a5fa; margin-top: 3px;">
+                                        {{ crop['insights']['nearest_profitable_market']['distance_km'] }} km
+                                    </div>
+                                    <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 2px;">
+                                        {{ crop['insights']['nearest_profitable_market']['market_name'] }} · ₹{{ "{:,.0f}".format(crop['insights']['nearest_profitable_market']['real_profit']) }}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div style="font-size: 0.8rem; opacity: 0.75; margin-bottom: 8px;">
+                            Resolved Location: <span style="color: #60a5fa; font-weight: 600;">{{ crop['insights']['farmer_location']['resolved_name'] }}</span>
+                        </div>
+                        {% if crop['insights']['live_alerts'] %}
+                        <div style="margin-bottom: 10px; padding: 10px 14px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; font-size: 0.85rem;">
+                            {% for alert in crop['insights']['live_alerts'] %}
+                            <div>⚠️ {{ alert }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="map-box" id="map-{{ crop['id'] }}"></div>
+                    </div>
+
+                    <script>
+                        (function() {
+                            var farmerLat = {{ crop['insights']['farmer_location']['latitude'] }};
+                            var farmerLon = {{ crop['insights']['farmer_location']['longitude'] }};
+                            var farmerName = "{{ crop['insights']['farmer_location']['name'] }}";
+                            
+                            var map = new google.maps.Map(document.getElementById('map-{{ crop["id"] }}'), {
+                                center: {lat: farmerLat, lng: farmerLon},
+                                zoom: 6,
+                                mapTypeControl: true,
+                                streetViewControl: false,
+                                fullscreenControl: true
+                            });
+
+                            var scoreColors = function(score) {
+                                if (score >= 80) return '#10b981';
+                                if (score >= 60) return '#60a5fa';
+                                if (score >= 40) return '#f59e0b';
+                                return '#ff7675';
+                            };
+
+                            // Find the nearest market (shortest distance)
+                            var nearestMarket = null;
+                            var shortestDistance = Infinity;
+                            var bounds = new google.maps.LatLngBounds();
+                            
+                            {% for market in crop['insights']['market_recommendations'] %}
+                            var marketLat = {{ market.latitude }};
+                            var marketLon = {{ market.longitude }};
+                            var distance = {{ market.distance_km }};
+                            
+                            // Track the nearest market
+                            if (distance < shortestDistance) {
+                                shortestDistance = distance;
+                                nearestMarket = {
+                                    lat: marketLat,
+                                    lng: marketLon,
+                                    name: "{{ market.market_name }}",
+                                    distance: distance,
+                                    score: {{ market.overall_score }}
+                                };
+                            }
+                            
+                            var color = scoreColors({{ market.overall_score }});
+                            
+                            // Create market marker
+                            var marketMarker = new google.maps.Marker({
+                                position: {lat: marketLat, lng: marketLon},
+                                map: map,
+                                icon: {
+                                    path: google.maps.SymbolPath.CIRCLE,
+                                    scale: 12,
+                                    fillColor: color,
+                                    fillOpacity: 0.8,
+                                    strokeColor: '#fff',
+                                    strokeWeight: 2
+                                },
+                                title: "{{ market.market_name }}"
+                            });
+                            
+                            var infoWindow = new google.maps.InfoWindow({
+                                content: `
+                                    <div style="color: #000; padding: 5px;">
+                                        <b>{{ market.market_name }}</b><br>
+                                        Score: <span style='color:${color}; font-weight: 700;'>{{ market.overall_score }}/100</span><br>
+                                        Demand: {{ market.demand_level }}<br>
+                                        Distance: {{ market.distance_km }} km<br>
+                                        {% if market.route_time_hours %}
+                                        Route Time: {{ market.route_time_hours }} hrs<br>
+                                        {% endif %}
+                                        Transport Cost: ₹{{ market.transport_cost }}<br>
+                                        Expected Profit: ₹{{ market.expected_profit }}
+                                    </div>
+                                `
+                            });
+                            
+                            marketMarker.addListener('click', function() {
+                                infoWindow.open(map, marketMarker);
+                            });
+                            
+                            bounds.extend({lat: marketLat, lng: marketLon});
+                            {% endfor %}
+
+                            // Draw the shortest distance route
+                            if (nearestMarket) {
+                                // Draw a highlighted line to the nearest market
+                                var shortestRoute = new google.maps.Polyline({
+                                    path: [
+                                        {lat: farmerLat, lng: farmerLon},
+                                        {lat: nearestMarket.lat, lng: nearestMarket.lng}
+                                    ],
+                                    geodesic: true,
+                                    strokeColor: '#10b981',
+                                    strokeOpacity: 0.8,
+                                    strokeWeight: 4,
+                                    map: map
+                                });
+                                
+                                // Add info window for the route
+                                var routeInfoWindow = new google.maps.InfoWindow({
+                                    content: `
+                                        <div style="color: #000; padding: 5px;">
+                                            <b>🎯 SHORTEST ROUTE</b><br>
+                                            To: ${nearestMarket.name}<br>
+                                            Distance: <span style='color:#10b981; font-weight: 700;'>${nearestMarket.distance} km</span><br>
+                                            <small style='opacity: 0.7;'>This is your nearest market</small>
+                                        </div>
+                                    `,
+                                    position: {
+                                        lat: (farmerLat + nearestMarket.lat) / 2,
+                                        lng: (farmerLon + nearestMarket.lng) / 2
+                                    }
+                                });
+                                
+                                google.maps.event.addListener(shortestRoute, 'click', function() {
+                                    routeInfoWindow.open(map);
+                                });
+                                
+                                // Add a pulsing marker at the nearest market
+                                var pulseMarker = new google.maps.Marker({
+                                    position: {lat: nearestMarket.lat, lng: nearestMarket.lng},
+                                    map: map,
+                                    icon: {
+                                        path: google.maps.SymbolPath.CIRCLE,
+                                        scale: 18,
+                                        fillColor: '#10b981',
+                                        fillOpacity: 0.3,
+                                        strokeColor: '#fff',
+                                        strokeWeight: 3
+                                    },
+                                    animation: google.maps.Animation.BOUNCE
+                                });
+                                
+                                // Stop bouncing after 3 seconds
+                                setTimeout(function() {
+                                    pulseMarker.setAnimation(null);
+                                }, 3000);
+                                
+                                bounds.extend({lat: nearestMarket.lat, lng: nearestMarket.lng});
+                            }
+
+                            // Farmer's location marker
+                            var farmerMarker = new google.maps.Marker({
+                                position: {lat: farmerLat, lng: farmerLon},
+                                map: map,
+                                icon: {
+                                    path: google.maps.SymbolPath.CIRCLE,
+                                    scale: 10,
+                                    fillColor: '#10b981',
+                                    fillOpacity: 1,
+                                    strokeColor: '#fff',
+                                    strokeWeight: 3
+                                },
+                                title: farmerName
+                            });
+                            
+                            var farmerInfoWindow = new google.maps.InfoWindow({
+                                content: `<div style="color: #000; padding: 5px;"><b>🚜 ${farmerName}</b></div>`
+                            });
+                            
+                            farmerMarker.addListener('click', function() {
+                                farmerInfoWindow.open(map, farmerMarker);
+                            });
+                            
+                            bounds.extend({lat: farmerLat, lng: farmerLon});
+                            
+                            // Fit map to show all markers
+                            if (nearestMarket) {
+                                map.fitBounds(bounds);
+                            }
+                        })();
+                    </script>
+
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: right; opacity: 0.5; font-size: 0.75rem;">
+                        Intelligence Updated: {{ crop['insights']['timestamp'] }}
+                    </div>
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 100px; background: var(--glass); border-radius: 24px;">
+                    <h3 style="opacity: 0.4; margin-bottom: 10px;">No crops registered yet</h3>
+                    <p style="opacity: 0.3;">Add your first crop to start receiving intelligence insights</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

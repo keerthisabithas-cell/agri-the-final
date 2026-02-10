@@ -1,0 +1,24 @@
+body {
+    font-family: Arial, sans-serif;
+    background-image: url('admin.jpg');
+    background-size: cover;
+    background-position:center;
+    color: hwb(312 31% 13%);
+    text-align: center;
+}
+
+.container {
+    background-color: rgba(0,0,0,0.6);
+    padding: 20px;
+    margin: 50px auto;
+    width: 60%;
+    border-radius: 10px;
+}
+
+input, button {
+    margin: 5px;
+    padding: 5px;
+}
+button {
+    cursor: pointer;
+}

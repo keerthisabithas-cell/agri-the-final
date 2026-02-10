@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Marketplace - AgriChain Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2980b9;
+            --accent: #e67e22;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--dark);
+            color: white;
+            padding: 40px 20px;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            background: var(--glass);
+            padding: 25px 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-info h2 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { transform: scale(1.2); opacity: 0.7; box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+        }
+
+        .logout-btn {
+            padding: 12px 24px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ff7675;
+            text-decoration: none;
+            border-radius: 12px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .marketplace-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 30px;
+        }
+
+        .crop-card {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .crop-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .crop-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .crop-icon {
+            font-size: 3rem;
+        }
+
+        .crop-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .crop-meta {
+            font-size: 0.85rem;
+            opacity: 0.6;
+        }
+
+        .spoilage-alert {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alert-critical {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #ff7675;
+        }
+
+        .alert-high {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #f59e0b;
+        }
+
+        .alert-moderate {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #60a5fa;
+        }
+
+        .alert-low {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #10b981;
+        }
+
+        .price-section {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .current-price {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #f1c40f;
+            margin-bottom: 10px;
+        }
+
+        .price-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .forecast-mini {
+            height: 120px;
+            margin: 15px 0;
+        }
+
+        .intelligence-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .intel-header {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .market-badges {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .market-badge {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .demand-very-high {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .demand-high {
+            background: rgba(52, 152, 219, 0.2);
+            color: #3498db;
+        }
+
+        .demand-moderate {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .demand-low {
+            background: rgba(255, 118, 117, 0.2);
+            color: #ff7675;
+        }
+
+        .buy-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: 0.3s;
+            margin-top: auto;
+            font-size: 1rem;
+            display: block;
+        }
+
+        .buy-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: rgba(52, 152, 219, 0.2);
+            border-left: 5px solid var(--primary);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 100px;
+            grid-column: 1 / -1;
+            opacity: 0.5;
+            background: var(--glass);
+            border-radius: 24px;
+        }
+
+        .recommendation-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .rec-buy-now {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .rec-wait {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .marketplace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="user-info">
+                <h2>🛒 Buyer Intelligence Marketplace</h2>
+                <div class="live-indicator">
+                    <div class="pulse-dot"></div>
+                    <small style="color: var(--success); font-weight: 600; font-size: 0.75rem;">LIVE PRICE TRACKING & FORECASTING</small>
+                </div>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <div class="flash-messages">✅ {{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="marketplace-grid">
+            {% for crop in crops %}
+            <div class="crop-card">
+                <div class="crop-header">
+                    <div class="crop-icon">{{ crop['config']['icon'] }}</div>
+                    <div>
+                        <div class="crop-name">{{ crop['crop_name'] }}</div>
+                        <div class="crop-meta">
+                            {{ crop['quantity'] }} kg available<br>
+                            From: {{ crop['farmer_email'].split('@')[0] }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spoilage Alert -->
+                {% set risk = crop['insights']['selling_window']['spoilage_risk'] %}
+                {% if risk == 'CRITICAL' %}
+                <div class="spoilage-alert alert-critical">
+                    🚨 URGENT: Only {{ crop['insights']['selling_window']['remaining_shelf_life'] }} days left!
+                </div>
+                {% elif risk == 'HIGH' %}
+                <div class="spoilage-alert alert-high">
+                    ⚠️ {{ crop['insights']['selling_window']['remaining_shelf_life'] }} days shelf life remaining
+                </div>
+                {% elif risk == 'MODERATE' %}
+                <div class="spoilage-alert alert-moderate">
+                    ℹ️ {{ crop['insights']['selling_window']['remaining_shelf_life'] }} days fresh
+                </div>
+                {% else %}
+                <div class="spoilage-alert alert-low">
+                    ✅ Fresh: {{ crop['insights']['selling_window']['remaining_shelf_life'] }} days shelf life
+                </div>
+                {% endif %}
+
+                <!-- Price Section -->
+                <div class="price-section">
+                    <div class="current-price">₹{{ "{:,.2f}".format(crop['base_price']) }} / kg</div>
+                    <div class="price-stats">
+                        <div class="stat-item">
+                            <span style="opacity: 0.7;">Forecast Avg:</span>
+                            <span style="color: #60a5fa; font-weight: 600;">₹{{ crop['insights']['price_stats']['avg_forecast'] }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span style="opacity: 0.7;">Peak Price:</span>
+                            <span style="color: #10b981; font-weight: 600;">₹{{ crop['insights']['price_stats']['max_forecast'] }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span style="opacity: 0.7;">Volatility:</span>
+                            <span style="color: #f59e0b; font-weight: 600;">{{ crop['insights']['price_stats']['volatility'] }}%</span>
+                        </div>
+                        <div class="stat-item">
+                            <span style="opacity: 0.7;">Total Cost:</span>
+                            <span style="font-weight: 600;">₹{{ "{:,.2f}".format(crop['base_price'] * crop['quantity']) }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Mini Forecast Chart -->
+                    <div class="forecast-mini">
+                        <canvas id="mini-chart-{{ crop['id'] }}"></canvas>
+                    </div>
+
+                    <script>
+                        (function() {
+                            const ctx = document.getElementById('mini-chart-{{ crop["id"] }}').getContext('2d');
+                            const forecastData = {{ crop['insights']['forecast'][:7] | tojson }};
+                            
+                            new Chart(ctx, {
+                                type: 'line',
+                                data: {
+                                    labels: forecastData.map(f => new Date(f.date).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})),
+                                    datasets: [{
+                                        label: 'Price Forecast',
+                                        data: forecastData.map(f => f.price),
+                                        borderColor: '#3498db',
+                                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                                        borderWidth: 2,
+                                        fill: true,
+                                        tension: 0.4,
+                                        pointRadius: 3
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: { display: false },
+                                        title: {
+                                            display: true,
+                                            text: '7-Day Price Trend',
+                                            color: 'rgba(255,255,255,0.7)',
+                                            font: { size: 11 }
+                                        }
+                                    },
+                                    scales: {
+                                        x: {
+                                            ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 9 } },
+                                            grid: { display: false }
+                                        },
+                                        y: {
+                                            ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 9 } },
+                                            grid: { color: 'rgba(255,255,255,0.05)' }
+                                        }
+                                    }
+                                }
+                            });
+                        })();
+                    </script>
+
+                    <!-- Buying Recommendation -->
+                    {% if crop['insights']['price_stats']['current'] <= crop['insights']['price_stats']['avg_forecast'] %}
+                    <div class="recommendation-badge rec-buy-now">
+                        💰 GOOD DEAL - Below forecast average
+                    </div>
+                    {% else %}
+                    <div class="recommendation-badge rec-wait">
+                        ⏳ ABOVE AVERAGE - Consider waiting
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Intelligence Section -->
+                <div class="intelligence-section">
+                    <div class="intel-header">
+                        <span>🧠</span> MARKET INTELLIGENCE
+                    </div>
+                    <div class="detail-row">
+                        <span>Best Sell Date:</span>
+                        <span style="font-weight: 600; color: #10b981;">{{ crop['insights']['selling_window']['best_price_date'] }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Days Since Harvest:</span>
+                        <span style="font-weight: 600;">{{ crop['insights']['selling_window']['days_since_harvest'] }} days</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Location:</span>
+                        <span style="font-weight: 600;" title="Original input: {{ crop['location'] }}">📍 {{ crop['resolved_location'] }}</span>
+                    </div>
+
+                    <!-- Top Markets -->
+                    <div style="margin-top: 15px;">
+                        <div style="font-size: 0.75rem; opacity: 0.7; margin-bottom: 8px;">Top Markets by Demand:</div>
+                        <div class="market-badges">
+                            {% for market in crop['insights']['market_recommendations'][:4] %}
+                            <span class="market-badge demand-{{ market.demand_level.lower().replace(' ', '-') }}">
+                                {{ market.market_name }}: {{ market.demand_level }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Best Market Recommendation -->
+                    {% set best_market = crop['insights']['market_recommendations'][0] %}
+                    <div style="margin-top: 15px; padding: 12px; background: rgba(16, 185, 129, 0.1); border-radius: 10px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                        <div style="font-size: 0.75rem; color: #10b981; font-weight: 700; margin-bottom: 5px;">🏆 BEST MARKET</div>
+                        <div style="font-size: 0.9rem; font-weight: 600;">{{ best_market.market_name }} ({{ best_market.location }})</div>
+                        <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 5px;">
+                            Score: {{ best_market.overall_score }}/100 | 
+                            Distance: {{ best_market.distance_km }} km | 
+                            Expected Profit: ₹{{ "{:,.0f}".format(best_market.expected_profit) }}
+                        </div>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('buy_crop', id=crop['id']) }}" class="buy-btn">
+                    🛒 Purchase Now - ₹{{ "{:,.2f}".format(crop['base_price'] * crop['quantity']) }}
+                </a>
+
+                <div style="margin-top: 15px; text-align: center; opacity: 0.4; font-size: 0.7rem;">
+                    Intelligence Updated: {{ crop['insights']['timestamp'] }}
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <h2>📦 No crops available yet</h2>
+                <p style="margin-top: 10px;">Check back later when farmers list their produce!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+
+</html>

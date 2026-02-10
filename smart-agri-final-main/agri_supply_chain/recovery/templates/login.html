@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+        body {
+            background-image:url("static/login.jpg");
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center; /* horizontal center */
+            align-items: center;    /* vertical center */
+            font-family: Arial, sans-serif;
+        }
+
+        .login-box {
+            text-align: center;
+            padding:100px;
+            border: 1px solid hsl(315, 69%, 45%);
+            border-radius: 10px;
+            background-color: cornsilk;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-box">
+        <h1>Select Role</h1>
+        <form method="post">
+            <select name="role">
+                <option value="farmer">Farmer</option>
+                <option value="buyer">Buyer</option>
+                <option value="admin">Admin</option>
+            </select>
+            <br><br>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+
+</body>
+</html>

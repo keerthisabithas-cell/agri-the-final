@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Weather</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Live Weather</h1>
+        <form method="get" action="{{ url_for('weather') }}">
+            <input type="text" name="location" placeholder="Enter a location" value="{{ location_name }}">
+            <button type="submit">Get Weather</button>
+        </form>
+
+        {% if weather %}
+            <h2>Weather in {{ location_name }}</h2>
+            <p><strong>Condition:</strong> {{ weather.condition }} ({{ weather.description }})</p>
+            <p><strong>Temperature:</strong> {{ weather.temperature_c }}°C</p>
+            <p><strong>Feels Like:</strong> {{ weather.feels_like_c }}°C</p>
+            <p><strong>Humidity:</strong> {{ weather.humidity }}%</p>
+            <p><strong>Wind Speed:</strong> {{ weather.wind_speed }} m/s</p>
+        {% elif error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <a href="{{ url_for('farmer') }}">Back to Dashboard</a>
+    </div>
+</body>
+</html>

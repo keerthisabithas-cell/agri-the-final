@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Farmer Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background-image: url("static/farmer.jpg");
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        .dashboard {
+            padding: 50px;
+            border-radius: 10px;
+            width: 350px;
+            box-shadow: 0 0 10px rgba(23, 22, 22, 0.856);
+            text-align: center;
+            background-color: blanchedalmond;
+        }
+
+        input {
+            width: 90%;
+            padding: px;
+            margin: 5px 0;
+        }
+
+        button {
+            padding: 8px 15px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            margin: 5px 0;
+            padding: 6px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <h2>Farmer Dashboard</h2>
+
+    <form method="post">
+        <input name="crop" placeholder="Crop Name" required>
+        <input name="quantity" placeholder="Quantity (kg)" required>
+        <input name="price" placeholder="Price (₹)" required>
+        <button type="submit">Add Crop</button>
+    </form>
+
+    <h3>Your Crops</h3>
+    <ul>
+        {% for c in crops %}
+            <li>{{ c[1] }} - {{ c[2] }} kg - ₹{{ c[3] }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+</body>
+</html>

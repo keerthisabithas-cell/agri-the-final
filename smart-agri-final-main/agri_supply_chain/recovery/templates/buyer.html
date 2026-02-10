@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Buyer Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 80vh;
+            display:flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background-image:url("static/buyer.jpg");
+            background-repeat:no-repeat;
+            background-size: cover;
+        }
+
+        .dashboard {
+            background-color: lavender;
+            padding: 80px;
+            border-radius: 10px;
+            width: 350px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            margin: 8px 0;
+            padding: 8px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <h2>Buyer Dashboard</h2>
+
+    <ul>
+        {% for c in crops %}
+            <li>{{ c[1] }} - {{ c[2] }} kg - ₹{{ c[3] }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+</body>
+</html>
